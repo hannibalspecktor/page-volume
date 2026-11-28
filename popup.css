@@ -42,9 +42,41 @@ input {
 }
 
 output {
-  width: 48px;
+  width: 56px;
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.preset-grid button {
+  margin: 0;
+  padding: 6px 4px;
+}
+
+#equalizer-toggle {
+  margin-top: 12px;
+}
+
+#equalizer-panel {
+  margin-top: 10px;
+}
+
+.eq-control {
+  margin-top: 8px;
+}
+
+.eq-control label {
+  display: block;
+}
+
+.eq-control .slider-row {
+  margin-top: 2px;
 }
 
 button {

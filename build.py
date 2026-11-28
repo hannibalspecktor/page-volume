@@ -40,14 +40,28 @@ def write_archive(output, files):
             raise RuntimeError(f"Archivprüfung fehlgeschlagen: {corrupt_file}")
 
 
+def increment_patch_version(version):
+    parts = version.split(".")
+    if len(parts) != 3 or not all(part.isascii() and part.isdecimal() for part in parts):
+        raise ValueError(f"Unerwartetes Versionsformat: {version}")
+    parts[2] = str(int(parts[2]) + 1)
+    return ".".join(parts)
+
+
 def main():
     for name in SOURCE_FILES:
         if not (ROOT / name).is_file():
             raise FileNotFoundError(f"Quelldatei fehlt: {name}")
 
-    manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+    manifest_path = ROOT / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("manifest_version") != 2:
         raise ValueError("Unerwartete Manifest-Version")
+    manifest["version"] = increment_patch_version(manifest["version"])
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
     output_dir = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "dist"
     write_archive(output_dir / "Page-Volume.xpi", RUNTIME_FILES)

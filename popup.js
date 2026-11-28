@@ -3,20 +3,41 @@
 
 const slider = document.querySelector("#volume");
 const output = document.querySelector("#value");
-const resetButton = document.querySelector("#reset");
+const presetButtons = [...document.querySelectorAll("[data-volume]")];
+const equalizerToggle = document.querySelector("#equalizer-toggle");
+const equalizerPanel = document.querySelector("#equalizer-panel");
+const equalizerInputs = [...document.querySelectorAll("[data-band]")];
 const status = document.querySelector("#status");
 let activeTabId;
-let timer;
+let volumeTimer;
+let equalizerTimer;
 
 function updateOutput() {
   output.value = `${slider.value} %`;
 }
 
+function updateEqualizerOutputs() {
+  for (const input of equalizerInputs) {
+    const value = Number(input.value);
+    input.nextElementSibling.value = `${value > 0 ? "+" : ""}${value} dB`;
+  }
+}
+
+function setControlsDisabled(disabled) {
+  slider.disabled = disabled;
+  equalizerToggle.disabled = disabled;
+  presetButtons.forEach(button => {
+    button.disabled = disabled;
+  });
+  equalizerInputs.forEach(input => {
+    input.disabled = disabled;
+  });
+}
+
 async function initialize() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (!tab || !Number.isInteger(tab.id) || !/^https?:/.test(tab.url || "")) {
-    slider.disabled = true;
-    resetButton.disabled = true;
+    setControlsDisabled(true);
     status.textContent = "Auf dieser Seite nicht verfügbar.";
     return;
   }
@@ -27,16 +48,18 @@ async function initialize() {
     tabId: activeTabId
   });
   if (!result?.supported) {
-    slider.disabled = true;
-    resetButton.disabled = true;
+    setControlsDisabled(true);
     status.textContent = "Auf dieser Seite nicht verfügbar.";
     return;
   }
 
-  slider.disabled = false;
-  resetButton.disabled = false;
+  setControlsDisabled(false);
   slider.value = Math.round(result.volume * 100);
+  for (const input of equalizerInputs) {
+    input.value = result.equalizer?.[input.dataset.band] ?? 0;
+  }
   updateOutput();
+  updateEqualizerOutputs();
 }
 
 async function saveVolume() {
@@ -50,34 +73,70 @@ async function saveVolume() {
   }
 }
 
-function scheduleVolumeSave() {
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    saveVolume().catch(error => {
-      status.textContent = "Lautstärke konnte nicht gespeichert werden.";
+async function saveEqualizer() {
+  const equalizer = Object.fromEntries(
+    equalizerInputs.map(input => [input.dataset.band, Number(input.value)])
+  );
+  const result = await browser.runtime.sendMessage({
+    type: "set-tab-equalizer",
+    tabId: activeTabId,
+    equalizer
+  });
+  if (!result?.supported) {
+    status.textContent = "Equalizer konnte nicht gespeichert werden.";
+  }
+}
+
+function scheduleSave(save, timerName, errorMessage) {
+  clearTimeout(timerName === "volume" ? volumeTimer : equalizerTimer);
+  const timer = setTimeout(() => {
+    save().catch(error => {
+      status.textContent = errorMessage;
       console.error("Page Volume:", error);
     });
   }, 50);
+  if (timerName === "volume") {
+    volumeTimer = timer;
+  } else {
+    equalizerTimer = timer;
+  }
 }
 
 slider.addEventListener("input", () => {
   updateOutput();
-  scheduleVolumeSave();
+  scheduleSave(saveVolume, "volume", "Lautstärke konnte nicht gespeichert werden.");
 });
 
-resetButton.addEventListener("click", () => {
-  clearTimeout(timer);
-  slider.value = "100";
-  updateOutput();
-  saveVolume().catch(error => {
-    status.textContent = "Lautstärke konnte nicht zurückgesetzt werden.";
-    console.error("Page Volume:", error);
+for (const button of presetButtons) {
+  button.addEventListener("click", () => {
+    clearTimeout(volumeTimer);
+    slider.value = button.dataset.volume;
+    updateOutput();
+    saveVolume().catch(error => {
+      status.textContent = "Lautstärke konnte nicht gespeichert werden.";
+      console.error("Page Volume:", error);
+    });
   });
+}
+
+equalizerToggle.addEventListener("click", () => {
+  equalizerPanel.hidden = !equalizerPanel.hidden;
+  equalizerToggle.setAttribute("aria-expanded", String(!equalizerPanel.hidden));
 });
+
+for (const input of equalizerInputs) {
+  input.addEventListener("input", () => {
+    updateEqualizerOutputs();
+    scheduleSave(
+      saveEqualizer,
+      "equalizer",
+      "Equalizer konnte nicht gespeichert werden."
+    );
+  });
+}
 
 initialize().catch(error => {
-  slider.disabled = true;
-  resetButton.disabled = true;
+  setControlsDisabled(true);
   status.textContent = "Lautstärke konnte nicht geladen werden.";
   console.error("Page Volume:", error);
 });

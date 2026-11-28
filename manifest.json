@@ -2,9 +2,13 @@
   "manifest_version": 2,
   "name": "Page Volume",
   "author": "Hannibal Specktor",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Regelt und verstärkt die Lautstärke von Audio und Video auf Webseiten.",
-  "permissions": ["tabs", "storage", "<all_urls>"],
+  "permissions": [
+    "tabs",
+    "storage",
+    "<all_urls>"
+  ],
   "icons": {
     "48": "icons/icon-48.png",
     "64": "icons/icon-64.png",
@@ -17,12 +21,18 @@
     "default_popup": "popup.html"
   },
   "background": {
-    "scripts": ["background.js"]
+    "scripts": [
+      "background.js"
+    ]
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_start",
       "all_frames": true
     }
@@ -32,7 +42,9 @@
       "id": "page-volume@local",
       "strict_min_version": "160.0",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "none"
+        ]
       }
     },
     "gecko_android": {

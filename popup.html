@@ -19,7 +19,42 @@
       <input id="volume" type="range" min="0" max="500" step="5" value="100" disabled>
       <output id="value" for="volume">100 %</output>
     </div>
-    <button id="reset" type="button" disabled>Lautstärke auf 100 % zurücksetzen</button>
+    <div class="preset-grid" role="group" aria-label="Lautstärke-Schnellauswahl">
+      <button type="button" data-volume="100" disabled>100%</button>
+      <button type="button" data-volume="0" disabled>Mute</button>
+      <button type="button" data-volume="200" disabled>200%</button>
+      <button type="button" data-volume="300" disabled>300%</button>
+      <button type="button" data-volume="400" disabled>400%</button>
+      <button type="button" data-volume="500" disabled>500%</button>
+    </div>
+    <button id="equalizer-toggle" type="button" aria-controls="equalizer-panel"
+      aria-expanded="false" disabled>EQ</button>
+    <section id="equalizer-panel" aria-label="Equalizer" hidden>
+      <div class="eq-control">
+        <label for="treble">Höhen</label>
+        <div class="slider-row">
+          <input id="treble" data-band="treble" type="range" min="-12" max="12"
+            step="1" value="0" disabled>
+          <output for="treble">0 dB</output>
+        </div>
+      </div>
+      <div class="eq-control">
+        <label for="mid">Mitten</label>
+        <div class="slider-row">
+          <input id="mid" data-band="mid" type="range" min="-12" max="12"
+            step="1" value="0" disabled>
+          <output for="mid">0 dB</output>
+        </div>
+      </div>
+      <div class="eq-control">
+        <label for="bass">Bass</label>
+        <div class="slider-row">
+          <input id="bass" data-band="bass" type="range" min="-12" max="12"
+            step="1" value="0" disabled>
+          <output for="bass">0 dB</output>
+        </div>
+      </div>
+    </section>
     <p id="status" role="status"></p>
     <script src="popup.js"></script>
   </main>

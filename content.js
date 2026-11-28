@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 let volume = 1;
+let equalizer = { bass: 0, mid: 0, treble: 0 };
 let audioContext;
 const mediaNodes = new WeakMap();
 
@@ -24,10 +25,23 @@ function applyVolume(element, gain) {
     }
     try {
       const source = context.createMediaElementSource(element);
+      const bassFilter = context.createBiquadFilter();
+      bassFilter.type = "lowshelf";
+      bassFilter.frequency.value = 250;
+      const midFilter = context.createBiquadFilter();
+      midFilter.type = "peaking";
+      midFilter.frequency.value = 1000;
+      midFilter.Q.value = 1;
+      const trebleFilter = context.createBiquadFilter();
+      trebleFilter.type = "highshelf";
+      trebleFilter.frequency.value = 4000;
       const gainNode = context.createGain();
-      source.connect(gainNode);
+      source.connect(bassFilter);
+      bassFilter.connect(midFilter);
+      midFilter.connect(trebleFilter);
+      trebleFilter.connect(gainNode);
       gainNode.connect(context.destination);
-      nodes = { gainNode };
+      nodes = { bassFilter, midFilter, trebleFilter, gainNode };
       mediaNodes.set(element, nodes);
     } catch (error) {
       console.warn("Page Volume: Audio konnte nicht verstärkt werden.", error);
@@ -35,7 +49,14 @@ function applyVolume(element, gain) {
       return;
     }
   }
+  applyEqualizerToNodes(nodes);
   nodes.gainNode.gain.value = gain;
+}
+
+function applyEqualizerToNodes(nodes) {
+  nodes.bassFilter.gain.value = equalizer.bass;
+  nodes.midFilter.gain.value = equalizer.mid;
+  nodes.trebleFilter.gain.value = equalizer.treble;
 }
 
 function processMedia(element) {
@@ -54,9 +75,22 @@ function setVolume(value) {
   scan(document);
 }
 
+function setEqualizer(value) {
+  const clamp = number => Math.min(12, Math.max(-12, number));
+  equalizer = {
+    bass: Number.isFinite(value?.bass) ? clamp(value.bass) : 0,
+    mid: Number.isFinite(value?.mid) ? clamp(value.mid) : 0,
+    treble: Number.isFinite(value?.treble) ? clamp(value.treble) : 0
+  };
+  scan(document);
+}
+
 browser.runtime.onMessage.addListener(message => {
   if (message?.type === "set-volume" && Number.isFinite(message.volume)) {
     setVolume(message.volume);
+  }
+  if (message?.type === "set-equalizer" && message.equalizer) {
+    setEqualizer(message.equalizer);
   }
 });
 
@@ -72,6 +106,7 @@ document.addEventListener("keydown", () => audioContext?.resume(), true);
 document.addEventListener("play", () => audioContext?.resume(), true);
 
 browser.runtime.sendMessage({ type: "get-volume" }).then(result => {
+  if (result?.equalizer) setEqualizer(result.equalizer);
   if (Number.isFinite(result?.volume)) setVolume(result.volume);
 });
 
