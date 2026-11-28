@@ -3,7 +3,7 @@
   "default_locale": "en",
   "name": "__MSG_extensionName__",
   "author": "Hannibal Specktor",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "__MSG_extensionDescription__",
   "permissions": [
     "tabs",
