@@ -7,6 +7,12 @@ on a per-website basis.
 
 The source code is in the `Page-Volume` directory.
 
+## Preview
+
+| Light (H) | Anthracite (D) |
+| --- | --- |
+| ![Page Volume light theme](icons/vorschau.png) | ![Page Volume dark theme](icons/vorschau-dunkel.png) |
+
 ## License
 
 Copyright (C) 2026 Hannibal Specktor.

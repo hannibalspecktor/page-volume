@@ -7,6 +7,12 @@ pro Website.
 
 Der Quelltext liegt im Ordner `Page-Volume`.
 
+## Vorschau
+
+| Hell (H) | Anthrazit (D) |
+| --- | --- |
+| ![Page Volume im hellen Theme](icons/vorschau.png) | ![Page Volume im dunklen Theme](icons/vorschau-dunkel.png) |
+
 ## Lizenz
 
 Copyright (C) 2026 Hannibal Specktor.
