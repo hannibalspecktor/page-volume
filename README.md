@@ -91,15 +91,23 @@ Der CodeQL-Workflow prüft JavaScript bei Pushes und Pull Requests gegen `main`
 sowie wöchentlich. Dependabot aktualisiert GitHub-Actions-Abhängigkeiten.
 
 Mit der GitHub CLI und Admin-Rechten für das Repository lassen sich weitere
-Schutzfunktionen prüfen und aktivieren:
+Schutzfunktionen prüfen und einzeln aktivieren. Ohne Argumente öffnet sich ein
+interaktives Menü:
 
 ```sh
 gh auth login --hostname github.com
+./github-secure
+```
+
+Für die nicht-interaktive Nutzung:
+
+```sh
 ./github-secure check
+./github-secure enable secret-scanning
 ./github-secure enable
 ```
 
 `github-secure` verwaltet Dependabot-Warnungen und Sicherheitsupdates,
-Secret Scanning mit Push Protection sowie private Sicherheitsmeldungen.
-`check` zeigt außerdem, ob der lokale CodeQL-Workflow und die
-Dependabot-Konfiguration vorhanden sind.
+Secret Scanning mit Push Protection sowie private Sicherheitsmeldungen. Das
+Menü kann außerdem einen CodeQL-Scan starten. `check` zeigt, ob die lokalen
+Workflow- und Dependabot-Konfigurationen vorhanden sind.
