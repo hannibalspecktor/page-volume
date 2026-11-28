@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Copyright (C) 2026 Hannibal Specktor -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page Volume</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="icons/speaker.svg" alt="">
+      <h1>Page Volume</h1>
+    </header>
+    <label for="volume">Lautstärke</label>
+    <div class="slider-row">
+      <input id="volume" type="range" min="0" max="500" step="5" value="100" disabled>
+      <output id="value" for="volume">100 %</output>
+    </div>
+    <button id="reset" type="button" disabled>Lautstärke auf 100 % zurücksetzen</button>
+    <p id="status" role="status"></p>
+    <script src="popup.js"></script>
+  </main>
+</body>
+</html>
