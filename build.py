@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -50,6 +51,57 @@ def increment_patch_version(version):
     return ".".join(parts)
 
 
+def normalized_runtime_file(name, content):
+    if name != "manifest.json":
+        return content
+    manifest = json.loads(content)
+    manifest.pop("version", None)
+    return json.dumps(manifest, ensure_ascii=False, sort_keys=True).encode("utf-8")
+
+
+def previous_runtime_files(output_dir, version):
+    previous_xpi = output_dir / "Page-Volume.xpi"
+    if previous_xpi.is_file():
+        with ZipFile(previous_xpi) as archive:
+            names = set(archive.namelist())
+            return {name: archive.read(name) for name in RUNTIME_FILES if name in names}
+
+    tag = f"v{version}"
+    result = subprocess.run(
+        ["git", "rev-parse", "--verify", f"refs/tags/{tag}"],
+        cwd=ROOT,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    if result.returncode:
+        return None
+
+    files = {}
+    for name in RUNTIME_FILES:
+        result = subprocess.run(
+            ["git", "show", f"{tag}:{name}"],
+            cwd=ROOT,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        if result.returncode == 0:
+            files[name] = result.stdout
+    return files
+
+
+def runtime_files_changed(previous_files):
+    if previous_files is None:
+        return None
+    for name in RUNTIME_FILES:
+        previous = previous_files.get(name)
+        current = (ROOT / name).read_bytes()
+        if previous is None or normalized_runtime_file(name, previous) != normalized_runtime_file(name, current):
+            return True
+    return False
+
+
 def main():
     for name in SOURCE_FILES:
         if not (ROOT / name).is_file():
@@ -59,13 +111,24 @@ def main():
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("manifest_version") != 2:
         raise ValueError("Unerwartete Manifest-Version")
-    manifest["version"] = increment_patch_version(manifest["version"])
+    next_version = increment_patch_version(manifest["version"])
+
+    output_dir = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "dist"
+    previous_files = previous_runtime_files(output_dir, manifest["version"])
+    runtime_changed = runtime_files_changed(previous_files)
+    if runtime_changed is True:
+        manifest["version"] = next_version
+        print(f"Runtime-Dateien geändert; Version auf {next_version} erhöht.")
+    elif runtime_changed is None:
+        print(f"Kein Vergleichsstand verfügbar; Version bleibt {manifest['version']}.")
+    else:
+        print(f"Keine Runtime-Codeänderung; Version bleibt {manifest['version']}.")
+
     manifest_path.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 
-    output_dir = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "dist"
     write_archive(output_dir / "Page-Volume.xpi", RUNTIME_FILES)
     write_archive(output_dir / "Page-Volume-source.zip", SOURCE_FILES)
     print(f"Erstellt: {output_dir / 'Page-Volume.xpi'}")
