@@ -7,10 +7,26 @@ const presetButtons = [...document.querySelectorAll("[data-volume]")];
 const equalizerToggle = document.querySelector("#equalizer-toggle");
 const equalizerPanel = document.querySelector("#equalizer-panel");
 const equalizerInputs = [...document.querySelectorAll("[data-band]")];
+const equalizerResetButtons = [...document.querySelectorAll("[data-reset-band]")];
+const equalizerResetAll = document.querySelector("#equalizer-reset-all");
+const themeButtons = [...document.querySelectorAll("[data-theme]")];
 const status = document.querySelector("#status");
 let activeTabId;
 let volumeTimer;
 let equalizerTimer;
+
+function setTheme(theme) {
+  const selectedTheme = theme === "dark" ? "dark" : "light";
+  document.body.dataset.theme = selectedTheme;
+  themeButtons.forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.theme === selectedTheme));
+  });
+}
+
+async function initializeTheme() {
+  const settings = await browser.storage.local.get("popupTheme");
+  setTheme(settings.popupTheme ?? "dark");
+}
 
 function updateOutput() {
   output.value = `${slider.value} %`;
@@ -32,6 +48,10 @@ function setControlsDisabled(disabled) {
   equalizerInputs.forEach(input => {
     input.disabled = disabled;
   });
+  equalizerResetButtons.forEach(button => {
+    button.disabled = disabled;
+  });
+  equalizerResetAll.disabled = disabled;
 }
 
 async function initialize() {
@@ -134,6 +154,53 @@ for (const input of equalizerInputs) {
     );
   });
 }
+
+for (const button of equalizerResetButtons) {
+  button.addEventListener("click", () => {
+    const input = equalizerInputs.find(
+      candidate => candidate.dataset.band === button.dataset.resetBand
+    );
+    if (!input) {
+      status.textContent = "Equalizer konnte nicht zurückgesetzt werden.";
+      return;
+    }
+    input.value = "0";
+    updateEqualizerOutputs();
+    scheduleSave(
+      saveEqualizer,
+      "equalizer",
+      "Equalizer konnte nicht gespeichert werden."
+    );
+  });
+}
+
+equalizerResetAll.addEventListener("click", () => {
+  equalizerInputs.forEach(input => {
+    input.value = "0";
+  });
+  updateEqualizerOutputs();
+  scheduleSave(
+    saveEqualizer,
+    "equalizer",
+    "Equalizer konnte nicht gespeichert werden."
+  );
+});
+
+for (const button of themeButtons) {
+  button.addEventListener("click", () => {
+    const theme = button.dataset.theme;
+    setTheme(theme);
+    browser.storage.local.set({ popupTheme: theme }).catch(error => {
+      status.textContent = "Farbschema konnte nicht gespeichert werden.";
+      console.error("Page Volume:", error);
+    });
+  });
+}
+
+initializeTheme().catch(error => {
+  status.textContent = "Farbschema konnte nicht geladen werden.";
+  console.error("Page Volume:", error);
+});
 
 initialize().catch(error => {
   setControlsDisabled(true);

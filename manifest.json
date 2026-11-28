@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Page Volume",
   "author": "Hannibal Specktor",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Regelt und verstärkt die Lautstärke von Audio und Video auf Webseiten.",
   "permissions": [
     "tabs",
