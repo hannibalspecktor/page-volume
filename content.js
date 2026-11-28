@@ -44,7 +44,7 @@ function applyVolume(element, gain) {
       nodes = { bassFilter, midFilter, trebleFilter, gainNode };
       mediaNodes.set(element, nodes);
     } catch (error) {
-      console.warn("Page Volume: Audio konnte nicht verstärkt werden.", error);
+      console.warn(browser.i18n.getMessage("audioAmplifyWarning"), error);
       element.volume = Math.min(gain, 1);
       return;
     }

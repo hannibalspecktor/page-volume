@@ -11,9 +11,28 @@ const equalizerResetButtons = [...document.querySelectorAll("[data-reset-band]")
 const equalizerResetAll = document.querySelector("#equalizer-reset-all");
 const themeButtons = [...document.querySelectorAll("[data-theme]")];
 const status = document.querySelector("#status");
+const getMessage = key => browser.i18n.getMessage(key);
+const versionBadge = document.querySelector("#version");
 let activeTabId;
 let volumeTimer;
 let equalizerTimer;
+let lastNonZeroVolume = 1;
+
+function localizeDocument() {
+  document.documentElement.lang = getMessage("htmlLanguage");
+  for (const element of document.querySelectorAll("[data-i18n]")) {
+    element.textContent = getMessage(element.dataset.i18n);
+  }
+  for (const element of document.querySelectorAll("[data-i18n-aria-label]")) {
+    element.setAttribute("aria-label", getMessage(element.dataset.i18nAriaLabel));
+  }
+}
+
+localizeDocument();
+
+const version = browser.runtime.getManifest().version;
+versionBadge.textContent = `v${version}`;
+versionBadge.setAttribute("aria-label", `${getMessage("versionLabel")} ${version}`);
 
 function setTheme(theme) {
   const selectedTheme = theme === "dark" ? "dark" : "light";
@@ -58,7 +77,7 @@ async function initialize() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (!tab || !Number.isInteger(tab.id) || !/^https?:/.test(tab.url || "")) {
     setControlsDisabled(true);
-    status.textContent = "Auf dieser Seite nicht verfügbar.";
+    status.textContent = getMessage("unsupportedPage");
     return;
   }
 
@@ -69,12 +88,13 @@ async function initialize() {
   });
   if (!result?.supported) {
     setControlsDisabled(true);
-    status.textContent = "Auf dieser Seite nicht verfügbar.";
+    status.textContent = getMessage("unsupportedPage");
     return;
   }
 
   setControlsDisabled(false);
   slider.value = Math.round(result.volume * 100);
+  lastNonZeroVolume = result.lastVolume > 0 ? result.lastVolume : 1;
   for (const input of equalizerInputs) {
     input.value = result.equalizer?.[input.dataset.band] ?? 0;
   }
@@ -86,10 +106,11 @@ async function saveVolume() {
   const result = await browser.runtime.sendMessage({
     type: "set-tab-volume",
     tabId: activeTabId,
-    volume: Number(slider.value) / 100
+    volume: Number(slider.value) / 100,
+    lastVolume: lastNonZeroVolume
   });
   if (!result?.supported) {
-    status.textContent = "Lautstärke konnte nicht gespeichert werden.";
+    status.textContent = getMessage("volumeSaveError");
   }
 }
 
@@ -103,7 +124,7 @@ async function saveEqualizer() {
     equalizer
   });
   if (!result?.supported) {
-    status.textContent = "Equalizer konnte nicht gespeichert werden.";
+    status.textContent = getMessage("equalizerSaveError");
   }
 }
 
@@ -124,16 +145,32 @@ function scheduleSave(save, timerName, errorMessage) {
 
 slider.addEventListener("input", () => {
   updateOutput();
-  scheduleSave(saveVolume, "volume", "Lautstärke konnte nicht gespeichert werden.");
+  const volume = Number(slider.value) / 100;
+  if (volume > 0) {
+    lastNonZeroVolume = volume;
+  }
+  scheduleSave(saveVolume, "volume", getMessage("volumeSaveError"));
 });
 
 for (const button of presetButtons) {
   button.addEventListener("click", () => {
     clearTimeout(volumeTimer);
-    slider.value = button.dataset.volume;
+    const selectedVolume = Number(button.dataset.volume) / 100;
+    if (selectedVolume === 0) {
+      const currentVolume = Number(slider.value) / 100;
+      if (currentVolume > 0) {
+        lastNonZeroVolume = currentVolume;
+      }
+      slider.value = String(
+        currentVolume > 0 ? 0 : Math.round(lastNonZeroVolume * 100)
+      );
+    } else {
+      slider.value = button.dataset.volume;
+      lastNonZeroVolume = selectedVolume;
+    }
     updateOutput();
     saveVolume().catch(error => {
-      status.textContent = "Lautstärke konnte nicht gespeichert werden.";
+      status.textContent = getMessage("volumeSaveError");
       console.error("Page Volume:", error);
     });
   });
@@ -150,7 +187,7 @@ for (const input of equalizerInputs) {
     scheduleSave(
       saveEqualizer,
       "equalizer",
-      "Equalizer konnte nicht gespeichert werden."
+      getMessage("equalizerSaveError")
     );
   });
 }
@@ -161,7 +198,7 @@ for (const button of equalizerResetButtons) {
       candidate => candidate.dataset.band === button.dataset.resetBand
     );
     if (!input) {
-      status.textContent = "Equalizer konnte nicht zurückgesetzt werden.";
+      status.textContent = getMessage("equalizerResetError");
       return;
     }
     input.value = "0";
@@ -169,7 +206,7 @@ for (const button of equalizerResetButtons) {
     scheduleSave(
       saveEqualizer,
       "equalizer",
-      "Equalizer konnte nicht gespeichert werden."
+      getMessage("equalizerSaveError")
     );
   });
 }
@@ -182,7 +219,7 @@ equalizerResetAll.addEventListener("click", () => {
   scheduleSave(
     saveEqualizer,
     "equalizer",
-    "Equalizer konnte nicht gespeichert werden."
+    getMessage("equalizerSaveError")
   );
 });
 
@@ -191,19 +228,19 @@ for (const button of themeButtons) {
     const theme = button.dataset.theme;
     setTheme(theme);
     browser.storage.local.set({ popupTheme: theme }).catch(error => {
-      status.textContent = "Farbschema konnte nicht gespeichert werden.";
+      status.textContent = getMessage("themeSaveError");
       console.error("Page Volume:", error);
     });
   });
 }
 
 initializeTheme().catch(error => {
-  status.textContent = "Farbschema konnte nicht geladen werden.";
+  status.textContent = getMessage("themeLoadError");
   console.error("Page Volume:", error);
 });
 
 initialize().catch(error => {
   setControlsDisabled(true);
-  status.textContent = "Lautstärke konnte nicht geladen werden.";
+  status.textContent = getMessage("volumeLoadError");
   console.error("Page Volume:", error);
 });

@@ -1,0 +1,83 @@
+{
+  "extensionName": {
+    "message": "Page Volume"
+  },
+  "extensionDescription": {
+    "message": "Regelt und verstärkt die Lautstärke von Audio und Video auf Webseiten."
+  },
+  "htmlLanguage": {
+    "message": "de"
+  },
+  "themeGroupLabel": {
+    "message": "Farbschema"
+  },
+  "themeDarkLabel": {
+    "message": "Dunkles Anthrazit-Design"
+  },
+  "themeDarkShort": {
+    "message": "D"
+  },
+  "themeLightLabel": {
+    "message": "Helles Design"
+  },
+  "themeLightShort": {
+    "message": "H"
+  },
+  "versionLabel": {
+    "message": "Version"
+  },
+  "volumeLabel": {
+    "message": "Lautstärke"
+  },
+  "presetGroupLabel": {
+    "message": "Lautstärke-Schnellauswahl"
+  },
+  "equalizerToggle": {
+    "message": "EQ"
+  },
+  "equalizerLabel": {
+    "message": "Equalizer"
+  },
+  "trebleLabel": {
+    "message": "Höhen"
+  },
+  "midLabel": {
+    "message": "Mitten"
+  },
+  "bassLabel": {
+    "message": "Bass"
+  },
+  "resetTrebleLabel": {
+    "message": "Höhen zurücksetzen"
+  },
+  "resetMidLabel": {
+    "message": "Mitten zurücksetzen"
+  },
+  "resetBassLabel": {
+    "message": "Bass zurücksetzen"
+  },
+  "unsupportedPage": {
+    "message": "Auf dieser Seite nicht verfügbar."
+  },
+  "volumeSaveError": {
+    "message": "Lautstärke konnte nicht gespeichert werden."
+  },
+  "equalizerSaveError": {
+    "message": "Equalizer konnte nicht gespeichert werden."
+  },
+  "equalizerResetError": {
+    "message": "Equalizer konnte nicht zurückgesetzt werden."
+  },
+  "themeSaveError": {
+    "message": "Farbschema konnte nicht gespeichert werden."
+  },
+  "themeLoadError": {
+    "message": "Farbschema konnte nicht geladen werden."
+  },
+  "volumeLoadError": {
+    "message": "Lautstärke konnte nicht geladen werden."
+  },
+  "audioAmplifyWarning": {
+    "message": "Page Volume: Audio konnte nicht verstärkt werden."
+  }
+}

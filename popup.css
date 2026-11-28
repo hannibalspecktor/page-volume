@@ -32,8 +32,18 @@ main {
 }
 
 .theme-controls button[aria-pressed="true"] {
-  border-color: #1a73e8;
+  border-color: #ffd400;
+  background: #ffd400;
+  color: #202124;
   font-weight: 600;
+}
+
+.version {
+  align-self: center;
+  margin-left: auto;
+  font-size: 11px;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
 }
 
 header {
@@ -128,8 +138,16 @@ button {
   cursor: pointer;
 }
 
-button:hover:not(:disabled) {
-  background: #e4e4e4;
+button:hover:not(:disabled),
+button:active:not(:disabled) {
+  border-color: #ffd400;
+  background: #ffd400;
+  color: #202124;
+}
+
+button:focus-visible {
+  outline: 2px solid #ffd400;
+  outline-offset: 2px;
 }
 
 body[data-theme="dark"] button {
@@ -138,12 +156,10 @@ body[data-theme="dark"] button {
   color: inherit;
 }
 
-body[data-theme="dark"] button:hover:not(:disabled) {
-  background: #4a4e52;
-}
-
 body[data-theme="dark"] .theme-controls button[aria-pressed="true"] {
-  border-color: #8ab4f8;
+  border-color: #ffd400;
+  background: #ffd400;
+  color: #202124;
 }
 
 body[data-theme="dark"] input {

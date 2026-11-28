@@ -18,6 +18,11 @@ function equalizerKey(url) {
   return key ? key.replace(/^volume:/, "equalizer:") : null;
 }
 
+function lastVolumeKey(url) {
+  const key = storageKey(url);
+  return key ? key.replace(/^volume:/, "last-volume:") : null;
+}
+
 function normalizeEqualizer(value) {
   const clamp = number => Math.min(12, Math.max(-12, number));
   return {
@@ -44,9 +49,12 @@ browser.runtime.onMessage.addListener(async (message, sender) => {
     const key = storageKey(tab.url);
     if (!key) return { volume: 1, supported: false };
     const eqKey = equalizerKey(tab.url);
-    const values = await browser.storage.local.get([key, eqKey]);
+    const previousVolumeKey = lastVolumeKey(tab.url);
+    const values = await browser.storage.local.get([key, eqKey, previousVolumeKey]);
+    const volume = values[key] ?? 1;
     return {
-      volume: values[key] ?? 1,
+      volume,
+      lastVolume: volume > 0 ? volume : values[previousVolumeKey] ?? 1,
       equalizer: normalizeEqualizer(values[eqKey]),
       supported: true
     };
@@ -60,7 +68,14 @@ browser.runtime.onMessage.addListener(async (message, sender) => {
     if (!key) return { supported: false };
 
     const volume = Math.min(5, Math.max(0, message.volume));
-    await browser.storage.local.set({ [key]: volume });
+    const previousVolumeKey = lastVolumeKey(tab.url);
+    const values = { [key]: volume };
+    if (volume > 0) {
+      values[previousVolumeKey] = volume;
+    } else if (Number.isFinite(message.lastVolume) && message.lastVolume > 0) {
+      values[previousVolumeKey] = Math.min(5, message.lastVolume);
+    }
+    await browser.storage.local.set(values);
     try {
       await browser.tabs.sendMessage(message.tabId, {
         type: "set-volume",

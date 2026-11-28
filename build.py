@@ -15,6 +15,8 @@ RUNTIME_FILES = (
     "popup.html",
     "popup.css",
     "popup.js",
+    "_locales/en/messages.json",
+    "_locales/de/messages.json",
     "icons/icon-48.png",
     "icons/icon-64.png",
     "icons/icon-96.png",
