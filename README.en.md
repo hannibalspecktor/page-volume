@@ -94,18 +94,18 @@ interactive menu:
 
 ```sh
 gh auth login --hostname github.com
-./github-secure
+./gh-sec
 ```
 
 For non-interactive use:
 
 ```sh
-./github-secure check
-./github-secure enable secret-scanning
-./github-secure enable
+./gh-sec check
+./gh-sec enable secret-scanning
+./gh-sec enable
 ```
 
-`github-secure` manages Dependabot alerts and security updates, secret scanning
+`gh-sec` manages Dependabot alerts and security updates, secret scanning
 with push protection, and private vulnerability reporting. The menu can also
 start a CodeQL scan. `check` shows whether the local workflow and Dependabot
 configurations are present.
