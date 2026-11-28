@@ -1,31 +1,32 @@
 <!doctype html>
 <!-- Copyright (C) 2026 Hannibal Specktor -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page Volume</title>
+  <title data-i18n="extensionName"></title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body data-theme="dark">
   <main>
-    <div class="theme-controls" role="group" aria-label="Farbschema">
-      <button type="button" data-theme="dark" aria-label="Dunkles Anthrazit-Design"
-        aria-pressed="true">D</button>
-      <button type="button" data-theme="light" aria-label="Helles Design"
-        aria-pressed="false">H</button>
+    <div class="theme-controls" role="group" data-i18n-aria-label="themeGroupLabel">
+      <button type="button" data-theme="dark" data-i18n-aria-label="themeDarkLabel"
+        data-i18n="themeDarkShort" aria-pressed="true"></button>
+      <button type="button" data-theme="light" data-i18n-aria-label="themeLightLabel"
+        data-i18n="themeLightShort" aria-pressed="false"></button>
+      <span id="version" class="version"></span>
     </div>
     <header>
       <img src="icons/speaker.svg" alt="">
       <h1>Page Volume</h1>
     </header>
-    <label for="volume">Lautstärke</label>
+    <label for="volume" data-i18n="volumeLabel"></label>
     <div class="slider-row">
       <input id="volume" type="range" min="0" max="500" step="5" value="100" disabled>
       <output id="value" for="volume">100 %</output>
     </div>
-    <div class="preset-grid" role="group" aria-label="Lautstärke-Schnellauswahl">
+    <div class="preset-grid" role="group" data-i18n-aria-label="presetGroupLabel">
       <button type="button" data-volume="100" disabled>100%</button>
       <button type="button" data-volume="0" disabled>Mute</button>
       <button type="button" data-volume="200" disabled>200%</button>
@@ -34,36 +35,36 @@
       <button type="button" data-volume="500" disabled>500%</button>
     </div>
     <button id="equalizer-toggle" type="button" aria-controls="equalizer-panel"
-      aria-expanded="false" disabled>EQ</button>
-    <section id="equalizer-panel" aria-label="Equalizer" hidden>
+      aria-expanded="false" data-i18n="equalizerToggle" disabled></button>
+    <section id="equalizer-panel" data-i18n-aria-label="equalizerLabel" hidden>
       <div class="eq-control">
-        <label for="treble">Höhen</label>
+        <label for="treble" data-i18n="trebleLabel"></label>
         <div class="slider-row">
           <input id="treble" data-band="treble" type="range" min="-12" max="12"
             step="1" value="0" disabled>
           <output for="treble">0 dB</output>
           <button class="eq-reset" type="button" data-reset-band="treble"
-            aria-label="Höhen zurücksetzen" disabled>Reset</button>
+            data-i18n-aria-label="resetTrebleLabel" disabled>Reset</button>
         </div>
       </div>
       <div class="eq-control">
-        <label for="mid">Mitten</label>
+        <label for="mid" data-i18n="midLabel"></label>
         <div class="slider-row">
           <input id="mid" data-band="mid" type="range" min="-12" max="12"
             step="1" value="0" disabled>
           <output for="mid">0 dB</output>
           <button class="eq-reset" type="button" data-reset-band="mid"
-            aria-label="Mitten zurücksetzen" disabled>Reset</button>
+            data-i18n-aria-label="resetMidLabel" disabled>Reset</button>
         </div>
       </div>
       <div class="eq-control">
-        <label for="bass">Bass</label>
+        <label for="bass" data-i18n="bassLabel"></label>
         <div class="slider-row">
           <input id="bass" data-band="bass" type="range" min="-12" max="12"
             step="1" value="0" disabled>
           <output for="bass">0 dB</output>
           <button class="eq-reset" type="button" data-reset-band="bass"
-            aria-label="Bass zurücksetzen" disabled>Reset</button>
+            data-i18n-aria-label="resetBassLabel" disabled>Reset</button>
         </div>
       </div>
       <button id="equalizer-reset-all" type="button" disabled>Reset All</button>

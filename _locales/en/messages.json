@@ -1,0 +1,83 @@
+{
+  "extensionName": {
+    "message": "Page Volume"
+  },
+  "extensionDescription": {
+    "message": "Control and boost audio and video volume on websites."
+  },
+  "htmlLanguage": {
+    "message": "en"
+  },
+  "themeGroupLabel": {
+    "message": "Color theme"
+  },
+  "themeDarkLabel": {
+    "message": "Dark anthracite theme"
+  },
+  "themeDarkShort": {
+    "message": "D"
+  },
+  "themeLightLabel": {
+    "message": "Light theme"
+  },
+  "themeLightShort": {
+    "message": "L"
+  },
+  "versionLabel": {
+    "message": "Version"
+  },
+  "volumeLabel": {
+    "message": "Volume"
+  },
+  "presetGroupLabel": {
+    "message": "Quick volume presets"
+  },
+  "equalizerToggle": {
+    "message": "EQ"
+  },
+  "equalizerLabel": {
+    "message": "Equalizer"
+  },
+  "trebleLabel": {
+    "message": "Treble"
+  },
+  "midLabel": {
+    "message": "Mids"
+  },
+  "bassLabel": {
+    "message": "Bass"
+  },
+  "resetTrebleLabel": {
+    "message": "Reset treble"
+  },
+  "resetMidLabel": {
+    "message": "Reset mids"
+  },
+  "resetBassLabel": {
+    "message": "Reset bass"
+  },
+  "unsupportedPage": {
+    "message": "Not available on this page."
+  },
+  "volumeSaveError": {
+    "message": "Could not save volume."
+  },
+  "equalizerSaveError": {
+    "message": "Could not save equalizer."
+  },
+  "equalizerResetError": {
+    "message": "Could not reset equalizer."
+  },
+  "themeSaveError": {
+    "message": "Could not save the color theme."
+  },
+  "themeLoadError": {
+    "message": "Could not load the color theme."
+  },
+  "volumeLoadError": {
+    "message": "Could not load volume settings."
+  },
+  "audioAmplifyWarning": {
+    "message": "Page Volume: Could not amplify audio."
+  }
+}
