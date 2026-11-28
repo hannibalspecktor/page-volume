@@ -21,7 +21,7 @@ RUNTIME_FILES = (
     "icons/icon-128.png",
     "icons/speaker.svg",
 )
-SOURCE_FILES = ("README.md", "LICENSE", "build.py", *RUNTIME_FILES)
+SOURCE_FILES = ("README.md", "README.en.md", "LICENSE", "build.py", *RUNTIME_FILES)
 ARCHIVE_TIME = (2020, 1, 1, 0, 0, 0)
 
 

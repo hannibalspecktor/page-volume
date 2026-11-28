@@ -1,5 +1,7 @@
 # Page Volume
 
+[Deutsch](README.md) | [English](README.en.md)
+
 Firefox-WebExtension zur Regelung der Lautstärke von Audio- und Videoelementen
 pro Website.
 
