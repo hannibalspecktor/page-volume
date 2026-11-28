@@ -88,24 +88,6 @@ source, or external library.
 The CodeQL workflow scans JavaScript on pushes and pull requests to `main`, and
 weekly. Dependabot updates GitHub Actions dependencies.
 
-With the GitHub CLI and repository admin access, you can check and enable
-security features individually. Running the script without arguments opens an
-interactive menu:
-
-```sh
-gh auth login --hostname github.com
-./gh-sec
-```
-
-For non-interactive use:
-
-```sh
-./gh-sec check
-./gh-sec enable secret-scanning
-./gh-sec enable
-```
-
-`gh-sec` manages Dependabot alerts and security updates, secret scanning
-with push protection, and private vulnerability reporting. The menu can also
-start a CodeQL scan. `check` shows whether the local workflow and Dependabot
-configurations are present.
+Additional repository security features such as Dependabot alerts, secret
+scanning, and push protection can be checked and enabled in the repository's
+GitHub settings under **Settings → Code security and analysis**.
