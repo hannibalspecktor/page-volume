@@ -82,3 +82,22 @@ Bibliotheken.
 - `icons/icon-*.png`: PNG-Symbole für Manifest und Mozilla Add-ons Developer Hub
 - `LICENSE`: Lizenztext (GPL-3.0-only)
 - `build.py`: erstellt XPI und Quelltextpaket
+
+## Sicherheit
+
+Der CodeQL-Workflow prüft JavaScript bei Pushes und Pull Requests gegen `main`
+sowie wöchentlich. Dependabot aktualisiert GitHub-Actions-Abhängigkeiten.
+
+Mit der GitHub CLI und Admin-Rechten für das Repository lassen sich weitere
+Schutzfunktionen prüfen und aktivieren:
+
+```sh
+gh auth login --hostname github.com
+./github-secure check
+./github-secure enable
+```
+
+`github-secure` verwaltet Dependabot-Warnungen und Sicherheitsupdates,
+Secret Scanning mit Push Protection sowie private Sicherheitsmeldungen.
+`check` zeigt außerdem, ob der lokale CodeQL-Workflow und die
+Dependabot-Konfiguration vorhanden sind.

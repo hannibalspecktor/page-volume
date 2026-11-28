@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$script_dir"
+
+usage() {
+  printf 'Usage: %s [check|enable] [OWNER/REPO]\n' "${0##*/}" >&2
+}
+
+action="${1:-check}"
+repo_arg="${2:-}"
+if [[ $# -gt 2 || ( "$action" != "check" && "$action" != "enable" ) ]]; then
+  usage
+  exit 2
+fi
+
+if ! command -v gh >/dev/null 2>&1; then
+  printf 'GitHub CLI (gh) is required. Install it and authenticate with `gh auth login`.\n' >&2
+  exit 1
+fi
+if ! gh auth status --hostname github.com >/dev/null 2>&1; then
+  printf 'Not authenticated to github.com. Run `gh auth login --hostname github.com`.\n' >&2
+  exit 1
+fi
+
+if [[ -n "$repo_arg" ]]; then
+  repo="$repo_arg"
+else
+  repo="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
+fi
+if [[ ! "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+  printf 'Invalid repository name: %s\n' "$repo" >&2
+  exit 2
+fi
+
+check_endpoint() {
+  local label="$1"
+  local endpoint="$2"
+  local response=""
+  local exit_code=0
+  local status=""
+
+  response="$(gh api --include "$endpoint" 2>&1)" || exit_code=$?
+  status="$(printf '%s\n' "$response" | awk '$1 ~ /^HTTP/ { code = $2 } END { print code }')"
+  case "$status" in
+    204)
+      printf '%s: enabled\n' "$label"
+      ;;
+    404)
+      printf '%s: disabled\n' "$label"
+      ;;
+    *)
+      printf '%s\n' "$response" >&2
+      if [[ $exit_code -eq 0 ]]; then
+        printf 'Could not determine status for %s (HTTP %s).\n' "$label" "${status:-unknown}" >&2
+        return 1
+      fi
+      return "$exit_code"
+      ;;
+  esac
+}
+
+check_file() {
+  local label="$1"
+  local path="$2"
+  if [[ -f "$script_dir/$path" ]]; then
+    printf '%s: present\n' "$label"
+  else
+    printf '%s: missing (%s)\n' "$label" "$path"
+  fi
+}
+
+enable_features() {
+  printf 'Enabling Dependabot alerts and security updates for %s...\n' "$repo"
+  gh api --silent --method PUT "repos/$repo/vulnerability-alerts"
+  gh api --silent --method PUT "repos/$repo/automated-security-fixes"
+
+  printf 'Enabling repository security settings...\n'
+  gh api --silent --method PATCH "repos/$repo" --input - <<'JSON'
+{
+  "security_and_analysis": {
+    "secret_scanning": {
+      "status": "enabled"
+    },
+    "secret_scanning_push_protection": {
+      "status": "enabled"
+    },
+    "private_vulnerability_reporting": {
+      "status": "enabled"
+    }
+  }
+}
+JSON
+}
+
+check_features() {
+  printf 'Security status for %s\n' "$repo"
+  gh api "repos/$repo" --jq '
+    (.security_and_analysis // {}) as $security |
+    "Secret scanning: \($security.secret_scanning.status // "unavailable")\n" +
+    "Push protection: \($security.secret_scanning_push_protection.status // "unavailable")\n" +
+    "Private vulnerability reporting: \($security.private_vulnerability_reporting.status // "unavailable")\n" +
+    "Dependabot security updates: \($security.dependabot_security_updates.status // "unavailable")"
+  '
+  check_endpoint "Dependabot alerts" "repos/$repo/vulnerability-alerts"
+  check_endpoint "Dependabot security fixes" "repos/$repo/automated-security-fixes"
+  check_file "CodeQL workflow" ".github/workflows/codeql.yml"
+  check_file "Dependabot config" ".github/dependabot.yml"
+  check_file "Security policy" "SECURITY.md"
+}
+
+if [[ "$action" == "enable" ]]; then
+  enable_features
+fi
+check_features
