@@ -16,18 +16,9 @@ Dieses Projekt steht unter der GNU General Public License, Version 3, ausschlie�
 
 ## Versionshinweise
 
-### 1.0.3
+### 1.0.3 – Erste veröffentlichte Version
 
 - Benennt das Add-on in „Page Volume“ um.
-
-### 1.0.2
-
-- Vergrößert das gelbe Lautsprechersymbol.
-
-### 1.0.1
-
-- Fügt ein Lautsprechersymbol für die Symbolleiste und das Popup hinzu.
-- Ergänzt eine Schaltfläche zum Zurücksetzen auf 100 %.
 
 ## Quelltext erstellen
 

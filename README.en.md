@@ -16,18 +16,9 @@ only (GPL-3.0-only). The full license text is in `LICENSE`.
 
 ## Changelog
 
-### 1.0.3
+### 1.0.3 - First published release
 
 - Renames the add-on to "Page Volume".
-
-### 1.0.2
-
-- Enlarges the yellow speaker icon.
-
-### 1.0.1
-
-- Adds a speaker icon to the toolbar and popup.
-- Adds a button to reset the volume to 100%.
 
 ## Build from source
 
