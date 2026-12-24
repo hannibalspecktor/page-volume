@@ -34,7 +34,7 @@ function primeAudioContext() {
 function applyVolume(element, gain) {
   const nodes = mediaNodes.get(element);
   if (!nodes) {
-    element.volume = Math.min(gain, 1);
+    if (gain < 1) element.volume = gain;
     return;
   }
   applyEqualizerToNodes(nodes);
@@ -178,7 +178,6 @@ function connectAudioGraph(element) {
     trebleFilter.connect(gainNode);
     gainNode.connect(context.destination);
     mediaNodes.set(element, { bassFilter, midFilter, trebleFilter, gainNode });
-    element.volume = 1;
     applyVolume(element, volume);
     resumeAudioContext();
   } catch (error) {
